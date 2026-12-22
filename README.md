@@ -78,7 +78,7 @@ Its information is used to update his textbook, [Cybersecurity in the Gulf](http
 
 - Ports that organisations leave open to the internet without knowing it (chapter 8, Network and Cloud Security, Residency and Sovereignty)
 - Vulnerabilities ranked by severity on devices that are really exposed (chapter 19, Security Operations, Threat Intelligence and Incident Response)
-- Exposed cameras, printers and controllers, as examples of the Internet of things (chapter 22, Emerging Technologies)
+- Exposed cameras, printers and controllers, as examples of the Internet of Things (chapter 22, Emerging Technologies)
 
 The [About page](https://siteq8.github.io/cvedb-api-dashboard/about/) shows where each of these lands in the book.
 
@@ -90,7 +90,7 @@ The [About page](https://siteq8.github.io/cvedb-api-dashboard/about/) shows wher
 
 <a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-&rlm;CVEDB API Dashboard صفحة تعرض الأجهزة التي يراها Shodan مكشوفة على الإنترنت في الكويت، ومع كل جهاز ما سجل عليه من ثغرات معروفة.
+&rlm;CVEDB API Dashboard صفحة تعرض الأجهزة التي يراها Shodan مكشوفة على الإنترنت في الكويت، وأمام كل جهاز ما سجل عليه من ثغرات معروفة.
 
 أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
 
