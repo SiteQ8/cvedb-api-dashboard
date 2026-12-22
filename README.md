@@ -36,7 +36,7 @@ Open `http://localhost:5000` in a browser, leave the backend address as it is an
 - A table of the devices: address, port, product, organisation, city, and the known CVEs with the most severe first
 - A filter that looks for a word in everything Shodan returned about a device
 - A lookup for one CVE by its number
-- The list as a CSV file
+- The list as a CSV file, as the filter leaves it
 
 Severity follows the CVSS score: critical from 9, high from 7, medium from 4.
 
@@ -60,7 +60,7 @@ The key stays in the backend and never reaches the browser. It is sent only with
 ## Limits
 
 - The dashboard scans nothing. It shows what Shodan collected, which can be days or weeks old.
-- The search names only the country, so the list holds every kind of device Shodan returns, and only the first page of results.
+- The search names only the country, so the list holds every kind of device Shodan returns, and only the first page of results. Because it names a country, each search takes one query credit from your Shodan plan.
 - Shodan infers most CVEs from the version a device announces. Treat each one as a lead to check.
 - The backend has no sign-in, so run it on your own machine and do not publish it.
 - Shodan offers CVEDB free of charge for non-commercial use only.
@@ -109,6 +109,6 @@ The [About page](https://siteq8.github.io/cvedb-api-dashboard/about/) shows wher
 </div>
 <!-- /about -->
 
-## License
+## Licence
 
 MIT, see [LICENSE](LICENSE). The fonts of the page are Alexandria and IBM Plex Mono, both under the SIL Open Font License.

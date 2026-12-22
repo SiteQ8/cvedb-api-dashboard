@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const http = require('node:http');
 const net = require('node:net');
 const axios = require('axios');
-console.log = () => {};   // the lines the backend prints when it starts
+console.log = console.error = () => {};   // the lines the backend prints
 
 const RECORD = {
   cve_id: 'CVE-2021-36260', summary: 'A command injection in the web server of some cameras.', cvss: 9.8, cvss_version: 3,
@@ -39,7 +39,7 @@ test('the backend', async (t) => {
   const base = await start('');
 
   await t.test('serves the page itself', async () => {
-    assert.match(await (await fetch(`${base}/`)).text(), /Exposed devices in Kuwait/);
+    assert.match(await (await fetch(`${base}/`)).text(), /<title>CVEDB API Dashboard/);
   });
   await t.test('asks CVEDB for a CVE, without the key', async () => {
     const r = await fetch(`${base}/api/cve/cve-2021-36260`);
@@ -49,6 +49,17 @@ test('the backend', async (t) => {
   await t.test('says when CVEDB has no record, and refuses what is not a CVE number', async () => {
     assert.strictEqual((await fetch(`${base}/api/cve/CVE-2021-0001`)).status, 404);
     assert.strictEqual((await fetch(`${base}/api/cve/CVE-1`)).status, 400);
+  });
+  await t.test('says why Shodan gave nothing', async () => {
+    const real = axios.get;
+    const base2 = await start('');
+    for (const [fault, words] of [[{ response: { status: 401 } }, /refused the key/], [{ response: { status: 500 } }, /\(500\)/], [{ code: 'ECONNABORTED' }, /15 seconds/], [{}, /could not reach/]]) {
+      axios.get = async () => { throw Object.assign(new Error('stand-in'), fault); };
+      const r = await fetch(`${base2}/api/iot-devices`);
+      assert.strictEqual(r.status, 502);
+      assert.match((await r.json()).error, words);
+    }
+    axios.get = real;
   });
   await t.test('lets no page of another address read the answers', async () => {
     assert.strictEqual(await allowed(`${base}/api/iot-devices`, 'https://other.example'), null);

@@ -1,19 +1,18 @@
-// CVEDB API Dashboard: backend proxy
-// Keeps SHODAN_API_KEY server-side, serves the page, adds rate limiting and input validation
+// The backend of the dashboard: it serves the page and asks Shodan, so the key never reaches the browser.
 const path = require('path');
 const express = require('express');
 const axios = require('axios');
 const cors = require('cors');
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 const SHODAN_API_KEY = process.env.SHODAN_API_KEY;
-const COUNTRY = process.env.COUNTRY || 'KW';
+const COUNTRY = (process.env.COUNTRY || 'KW').toUpperCase();
 const PAGE_ORIGIN = (process.env.PAGE_ORIGIN || '').replace(/\/$/, '');
 
 if (!SHODAN_API_KEY) {
-  console.error('✗ SHODAN_API_KEY missing in .env — exiting');
+  console.error('SHODAN_API_KEY is empty. Write your key in backend/.env and start again.');
   process.exit(1);
 }
 
@@ -23,7 +22,7 @@ app.use(express.static(path.join(__dirname, '..', 'docs')));
 app.use(cors({ origin: PAGE_ORIGIN || false }));
 app.use(express.json({ limit: '32kb' }));
 
-// tiny in-memory rate limiter (per IP, 30 req / 60s)
+// 30 requests a minute from one address
 const hits = new Map();
 app.use((req, res, next) => {
   const ip = req.ip;
@@ -32,11 +31,11 @@ app.use((req, res, next) => {
   if (now - rec.t > 60_000) { rec.n = 0; rec.t = now; }
   rec.n++;
   hits.set(ip, rec);
-  if (rec.n > 30) return res.status(429).json({ error: 'rate limit exceeded' });
+  if (rec.n > 30) return res.status(429).json({ error: 'More than 30 requests in a minute. Wait a little and try again' });
   next();
 });
 
-// tiny in-memory cache (60s TTL)
+// an answer is kept for a while, so a second press does not ask Shodan again
 const cache = new Map();
 const cached = async (key, ttl, fn) => {
   const c = cache.get(key);
@@ -44,6 +43,14 @@ const cached = async (key, ttl, fn) => {
   const v = await fn();
   cache.set(key, { v, t: Date.now() });
   return v;
+};
+
+// why Shodan gave nothing, in words the page can show
+const why = (err) => {
+  const status = err.response && err.response.status;
+  if (status === 401 || status === 403) return 'Shodan refused the key in backend/.env, or its plan does not include this search';
+  if (status) return `Shodan answered with an error (${status})`;
+  return err.code === 'ECONNABORTED' ? 'Shodan did not answer within 15 seconds' : 'The backend could not reach Shodan';
 };
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, version: '2.1.0', country: COUNTRY }));
@@ -60,15 +67,15 @@ app.get('/api/iot-devices', async (_req, res) => {
     res.json(data);
   } catch (err) {
     console.error('iot-devices error:', err.message);
-    res.status(502).json({ error: 'upstream fetch failed', detail: err.message });
+    res.status(502).json({ error: why(err) });
   }
 });
 
-// strict CVE ID validation to prevent SSRF / path injection
+// only a CVE number goes into the address that is asked
 const CVE_RX = /^CVE-\d{4}-\d{4,7}$/i;
 app.get('/api/cve/:cve_id', async (req, res) => {
   const id = req.params.cve_id.toUpperCase();
-  if (!CVE_RX.test(id)) return res.status(400).json({ error: 'invalid CVE id format' });
+  if (!CVE_RX.test(id)) return res.status(400).json({ error: 'That is not a CVE number' });
   try {
     const data = await cached(`cve:${id}`, 600_000, async () => {
       // CVEDB asks for no key: https://cvedb.shodan.io
@@ -77,10 +84,10 @@ app.get('/api/cve/:cve_id', async (req, res) => {
     });
     res.json(data);
   } catch (err) {
-    if (err.response && err.response.status === 404) return res.status(404).json({ error: 'not in CVEDB' });
+    if (err.response && err.response.status === 404) return res.status(404).json({ error: 'CVEDB has no record of this number' });
     console.error('cve lookup error:', err.message);
-    res.status(502).json({ error: 'upstream fetch failed', detail: err.message });
+    res.status(502).json({ error: why(err) });
   }
 });
 
-app.listen(PORT, () => console.log(`✓ CVEDB backend v2 listening on :${PORT} (country:${COUNTRY})`));
+app.listen(PORT, () => console.log(`Open http://localhost:${PORT} in a browser. Shodan is asked for country:${COUNTRY}.`));
