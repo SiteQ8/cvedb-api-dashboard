@@ -225,7 +225,7 @@ async function load() {
     $('state').textContent = `${plural(devices.length, 'device', 'devices')}${all}, fetched at ${new Date().toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' })}.`;
     render();
   } catch (e) {
-    $('state').innerHTML = `No answer from the backend (${esc(e.message)}). Start it with <code>cd backend &amp;&amp; npm install &amp;&amp; node server.js</code>`;
+    $('state').innerHTML = `No answer from the backend (${esc(e.message)}). Start it with <code>cd backend &amp;&amp; npm install &amp;&amp; node server.js</code>, then open this page at <code>http://localhost:5000</code>`;
   }
   button.disabled = false;
 }
@@ -260,6 +260,7 @@ async function lookup() {
   try {
     const r = await fetch(`${base()}/api/cve/${encodeURIComponent(id)}`);
     const j = await r.json();
+    if (r.status === 404) { out.textContent = `Shodan has no record of ${id}.`; return; }
     if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
     out.innerHTML = `<h3>${esc(id)} ${badge(j.cvss)}</h3><p>${esc(j.summary || 'No summary.')}</p>${j.kev ? '<p>Known to be exploited (KEV).</p>' : ''}${j.references && j.references.length ? `<p>${plural(j.references.length, 'reference', 'references')}</p>` : ''}`;
   } catch (e) { out.textContent = `No answer from the backend (${e.message}).`; }

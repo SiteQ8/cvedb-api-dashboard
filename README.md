@@ -28,7 +28,7 @@ cp .env.example .env
 node server.js
 ```
 
-Open `docs/index.html` in a browser, leave the backend address as it is and press **Fetch devices**.
+Open `http://localhost:5000` in a browser, leave the backend address as it is and press **Fetch devices**.
 
 ## What you see
 
@@ -45,23 +45,25 @@ Severity follows the CVSS score: critical from 9, high from 7, medium from 4.
 | Request | Answer |
 |---|---|
 | `GET /api/iot-devices` | The first results of a Shodan search for the country, kept for 60 seconds |
-| `GET /api/cve/:cve_id` | One CVE, kept for 10 minutes |
+| `GET /api/cve/:cve_id` | One CVE from [CVEDB](https://cvedb.shodan.io), the list of vulnerabilities Shodan publishes, kept for 10 minutes |
 | `GET /api/health` | Whether the backend is running, and for which country |
 
 | Setting in `.env` | Meaning |
 |---|---|
 | `SHODAN_API_KEY` | Your key. The backend does not start without it |
-| `PORT` | 5000 unless you change it |
+| `PORT` | 5000 unless you change it. If you do, change the address on the page too |
 | `COUNTRY` | `KW` unless you change it to another two-letter code, such as `QA` |
+| `PAGE_ORIGIN` | Empty, because the backend serves the page itself. If you open the page from another address, write that address here, such as `https://siteq8.github.io`. Pages of any other site cannot read the answers |
 
-The key stays in the backend and never reaches the browser. The backend accepts 30 requests a minute from one address, stops waiting for Shodan after 15 seconds, and refuses a CVE number that is not in the right form.
+The key stays in the backend and never reaches the browser. It is sent only with the search for devices, since CVEDB needs none. The backend accepts 30 requests a minute from one address, stops waiting for Shodan after 15 seconds, and refuses a CVE number that is not in the right form. `npm test` tries it with a stand-in for Shodan, without a key.
 
 ## Limits
 
 - The dashboard scans nothing. It shows what Shodan collected, which can be days or weeks old.
 - The search names only the country, so the list holds every kind of device Shodan returns, and only the first page of results.
 - Shodan infers most CVEs from the version a device announces. Treat each one as a lead to check.
-- The backend answers a request from any website, so run it on your own machine and do not publish it.
+- The backend has no sign-in, so run it on your own machine and do not publish it.
+- Shodan offers CVEDB free of charge for non-commercial use only.
 
 Use what you find only for devices you own or are asked to protect. Testing a device without permission is a crime in Kuwait and across the Gulf.
 
