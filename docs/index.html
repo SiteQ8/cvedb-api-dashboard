@@ -1,160 +1,321 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><title>CVEDB :: Kuwait IoT Exposure Monitor</title><meta name=viewport content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
-:root{--bg:#070b11;--bg2:#0a0e14;--panel:#0f1620;--panel2:#131c29;--panel3:#1a2433;--border:#1f2a38;--border2:#2a3949;--text:#d7e1ec;--muted:#7c8a9e;--dim:#556575;--accent:#00d4aa;--accent-g:#00ffcc;--accent2:#1e90ff;--accent3:#a855f7;--danger:#ff4757;--danger-g:#ff6b7a;--warn:#ffa502;--ok:#26de81;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:'Inter',-apple-system,Segoe UI,sans-serif}
-*{box-sizing:border-box}html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font:14px/1.5 var(--sans);min-height:100vh;background-image:radial-gradient(ellipse 800px 600px at 20% 0%,rgba(0,212,170,.06),transparent 60%),radial-gradient(ellipse 600px 500px at 90% 10%,rgba(30,144,255,.05),transparent 60%),linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%)}
-body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,170,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,170,.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
-.top{display:flex;align-items:center;gap:20px;padding:16px 28px;background:linear-gradient(180deg,rgba(15,22,32,.95),rgba(10,14,20,.85));backdrop-filter:blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
-.logo{font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:1px;display:flex;align-items:center;gap:10px}
-.logo .diamond{width:12px;height:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));transform:rotate(45deg);box-shadow:0 0 12px rgba(0,212,170,.6)}
-.logo .t1{color:var(--accent)}.logo .t2{color:var(--muted);font-weight:400}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;background:var(--panel2);border:1px solid var(--border2);font-family:var(--mono);font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
-.chip .d{width:6px;height:6px;border-radius:50%;background:var(--warn);animation:p 1.6s ease-in-out infinite}
-.chip .d.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}.chip .d.err{background:var(--danger);box-shadow:0 0 8px var(--danger)}
-@keyframes p{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
-.wrap{padding:28px;max-width:1480px;margin:0 auto;position:relative;z-index:1}
-.hero{background:linear-gradient(135deg,rgba(15,22,32,.8),rgba(19,28,41,.6));border:1px solid var(--border2);border-radius:12px;padding:24px 28px;margin-bottom:20px;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;top:-50%;right:-20%;width:500px;height:500px;background:radial-gradient(circle,rgba(0,212,170,.08),transparent 70%);pointer-events:none}
-.hero h1{margin:0 0 6px;font-size:22px;font-weight:700;letter-spacing:-.5px;background:linear-gradient(90deg,var(--text),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.hero .sub{color:var(--muted);font-size:13px;font-family:var(--mono)}
-.hero .ctrl{margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:relative}
-.inp{background:var(--bg2);color:var(--text);border:1px solid var(--border2);padding:11px 14px;border-radius:8px;font:13px var(--mono);transition:all .2s;flex:1;min-width:200px}
-.inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,170,.15)}
-.inp::placeholder{color:var(--dim)}
-.btn{background:var(--panel2);color:var(--text);border:1px solid var(--border2);padding:11px 18px;border-radius:8px;cursor:pointer;font:600 12px var(--mono);letter-spacing:.5px;transition:all .2s;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
-.btn.pri{background:linear-gradient(135deg,var(--accent),#00b894);color:#000;border-color:var(--accent);font-weight:700;box-shadow:0 4px 16px rgba(0,212,170,.25)}
-.btn.pri:hover{box-shadow:0 6px 24px rgba(0,212,170,.4);transform:translateY(-2px);color:#000}
-.btn.danger{border-color:var(--danger);color:var(--danger)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px}
-.tile{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:12px;padding:18px 20px;position:relative;overflow:hidden;transition:all .25s}
-.tile:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
-.tile::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2),transparent)}
-.tile .l{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1.5px;font-family:var(--mono);margin-bottom:8px;display:flex;align-items:center;gap:6px}
-.tile .l .icon{width:14px;height:14px;opacity:.6}
-.tile .n{font-size:32px;font-weight:700;font-family:var(--mono);background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1}
-.tile .d{color:var(--dim);font-size:11px;margin-top:4px;font-family:var(--mono)}
-.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:16px;box-shadow:0 4px 20px rgba(0,0,0,.2)}
-.card h2{margin:0 0 14px;color:var(--text);font:700 12px var(--mono);letter-spacing:1.5px;text-transform:uppercase;display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border)}
-.card h2::before{content:"";width:3px;height:14px;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:2px}
-.card h2 .count{margin-left:auto;color:var(--muted);font-size:11px;font-weight:400}
-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;font-family:var(--mono)}
-thead th{padding:10px 12px;text-align:left;color:var(--muted);font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:600;border-bottom:1px solid var(--border2);background:var(--bg2);position:sticky;top:0}
-tbody td{padding:11px 12px;border-bottom:1px solid var(--border);transition:background .15s}
-tbody tr:hover td{background:rgba(0,212,170,.04)}
-tbody tr:last-child td{border-bottom:none}
-td .ip{color:var(--accent);font-weight:600}
-td .port{display:inline-block;padding:2px 7px;background:var(--panel3);border-radius:4px;color:var(--accent2);font-size:11px}
-.tag{display:inline-block;padding:3px 8px;border-radius:4px;font:600 10px var(--mono);margin:1px 2px 1px 0;letter-spacing:.3px}
-.sev-c{background:linear-gradient(135deg,#ff4757,#c0392b);color:#fff;box-shadow:0 2px 8px rgba(255,71,87,.3)}
-.sev-h{background:linear-gradient(135deg,#ffa502,#e67e22);color:#1a1a1a}
-.sev-m{background:linear-gradient(135deg,#1e90ff,#2874a6);color:#fff}
-.sev-l{background:linear-gradient(135deg,#26de81,#1e8449);color:#0a0e14}
-.empty{padding:40px;text-align:center;color:var(--muted);font-family:var(--mono);font-size:12px}
-.empty .big{font-size:32px;margin-bottom:10px;opacity:.4}
-.cve-result{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:16px;margin-top:12px;font-family:var(--mono);font-size:12px}
-.cve-result .hdr{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)}
-.cve-result .hdr b{font-size:15px;color:var(--accent);letter-spacing:.5px}
-.spinner{display:inline-block;width:12px;height:12px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:6px}
-@keyframes spin{to{transform:rotate(360deg)}}
-::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:5px}::-webkit-scrollbar-thumb:hover{background:var(--accent)}
-.tbl-wrap{max-height:560px;overflow:auto;border-radius:8px;border:1px solid var(--border)}
-</style></head><body>
-<div class=top>
-<div class=logo><div class=diamond></div><span class=t1>CVEDB</span><span class=t2>::</span><span class=t2>KW-IoT</span></div>
-<span class=chip>SHODAN API</span><span class=chip>CVEDB</span>
-<span class=chip style="margin-left:auto"><span id=dot class=d></span><span id=st>awaiting connection</span></span>
-</div>
-<div class=wrap>
-<div class=hero>
-<h1>Kuwait IoT Exposure Monitor</h1>
-<div class=sub>▸ Real-time visibility into country:KW attack surface via Shodan + CVEDB correlation</div>
-<div class=ctrl>
-<input class=inp id=api placeholder="backend URL" value="http://localhost:5000" style="max-width:340px">
-<input class=inp id=q placeholder="◈ filter: IP · product · port · org" style="max-width:320px">
-<button class="btn pri" onclick=load()>▶ FETCH TARGETS</button>
-<button class=btn onclick=exportCSV()>⬇ EXPORT CSV</button>
-</div>
-</div>
-<div class=grid id=stats></div>
-<div class=card><h2>DEVICE INVENTORY <span class=count id=tcount></span></h2><div id=tbl><div class=empty><div class=big>◈</div>click FETCH TARGETS to query Shodan for country:KW</div></div></div>
-<div class=card><h2>CVE LOOKUP</h2>
-<div style="display:flex;gap:10px">
-<input class=inp id=cve placeholder="CVE-2024-XXXXX" style="max-width:280px">
-<button class=btn onclick=lookup()>◉ LOOKUP</button>
-</div>
-<div id=cveOut style="margin-top:10px;font-family:var(--mono);font-size:12px;color:var(--muted)">▸ enter a CVE identifier to query the CVEDB database</div>
-</div>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CVEDB API Dashboard: exposed devices in Kuwait</title>
+<meta name="description" content="The devices in Kuwait that Shodan sees from the internet, with the known vulnerabilities recorded for each. Runs with your own Shodan key.">
+<meta name="author" content="Ali AlEnezi">
+<link rel="canonical" href="https://siteq8.github.io/cvedb-api-dashboard/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CVEDB API Dashboard">
+<meta property="og:description" content="The devices in Kuwait that Shodan sees from the internet, with the known vulnerabilities recorded for each.">
+<meta property="og:url" content="https://siteq8.github.io/cvedb-api-dashboard/">
+<style>
+@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF; }
+@font-face { font-family: 'Plex Mono'; font-weight: 400; font-display: swap; src: url('fonts/plex-mono-400-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+:root {
+  --bg: #14172e;
+  --panel: #1f2445;
+  --field: #0f1124;
+  --line: #333a66;
+  --edge: #6670a3;
+  --ink: #eef0fb;
+  --soft: #b0b7d8;
+  --accent: #ff8080;
+  --on: #14172e;
+  --critical: #ff8080;
+  --high: #ffba75;
+  --medium: #92bcff;
+  --low: #b0b7d8;
+  --text: 'Alexandria', system-ui, sans-serif;
+  --mono: 'Plex Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+  --margin: clamp(16px, 4vw, 40px);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.6 var(--text); }
+h1, h2, h3, p, dl, dd, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1, h2, h3 { font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
+a { color: inherit; text-underline-offset: .28em; text-decoration-thickness: 1px; }
+button, input { font: inherit; color: inherit; }
+code { font-family: var(--mono); font-size: .9375em; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { width: min(1240px, 100% - 2 * var(--margin)); margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.bar { border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 72px; }
+.name { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 1.0625rem; line-height: 1.3; text-decoration: none; }
+.name img { display: block; width: 40px; height: 40px; }
+.links { display: flex; align-items: center; gap: 24px; }
+.bar-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--soft); font-size: .9375rem; line-height: 1.3; text-decoration: none; cursor: pointer; }
+
+.top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 56px; align-items: end; padding-block: 48px 40px; }
+h1 { font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem); line-height: 1.15; letter-spacing: -.02em; }
+h1 + p { max-width: 52ch; margin-top: 16px; color: var(--soft); font-size: 1.0625rem; }
+.field { height: 48px; min-width: 0; padding: 0 16px; background: var(--field); border: 1px solid var(--edge); border-radius: 4px; }
+.field::placeholder { color: var(--soft); opacity: 1; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 20px; background: none; border: 1px solid var(--edge); border-radius: 4px; font-size: .9375rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.btn.main { background: var(--accent); border-color: var(--accent); color: var(--on); }
+.btn:disabled { opacity: .55; cursor: progress; }
+#source { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+#source label { grid-column: 1 / -1; font-size: .9375rem; }
+#state { grid-column: 1 / -1; min-height: 3.2em; margin-top: 4px; color: var(--soft); font-size: .9375rem; }
+#state code { color: var(--ink); overflow-wrap: anywhere; }
+
+#stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 32px; padding-block: 20px; border-block: 1px solid var(--line); }
+#stats div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: baseline; }
+#stats dt { order: 2; color: var(--soft); font-size: .9375rem; line-height: 1.4; }
+#stats dd { font-weight: 600; font-size: 1.75rem; line-height: 1.3; }
+
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 48px; align-items: start; padding-block: 40px 72px; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 16px; }
+h2 { font-size: 1.375rem; line-height: 1.35; }
+.head h2 { margin-inline-end: auto; }
+.head .field { flex: 0 1 340px; }
+table { width: 100%; border-collapse: collapse; font-size: .9375rem; line-height: 1.5; }
+th { padding: 12px 16px 12px 0; color: var(--soft); font-weight: 400; text-align: start; border-bottom: 1px solid var(--edge); }
+td { padding: 12px 16px 12px 0; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+th:last-child, td:last-child { padding-inline-end: 0; }
+.mono { font-family: var(--mono); }
+.dim { color: var(--soft); }
+.cve { display: grid; grid-template-columns: 44px auto; gap: 0 12px; justify-content: start; align-items: center; font-family: var(--mono); font-size: .875rem; white-space: nowrap; }
+.cve + .cve { margin-top: 4px; }
+.sev { display: inline-block; min-width: 44px; padding: 0 8px; background: var(--low); color: var(--on); border-radius: 2px; font: 600 .875rem/1.7 var(--text); text-align: center; }
+.sev.critical { background: var(--critical); }
+.sev.high { background: var(--high); }
+.sev.medium { background: var(--medium); }
+.rest, .none { color: var(--soft); font-size: .9375rem; }
+.none { padding-block: 32px; }
+
+#lookup { padding: 24px; background: var(--panel); border-radius: 4px; }
+#lookup form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 16px; }
+#lookup .field { padding-inline: 12px; font-family: var(--mono); font-size: .9375rem; }
+#lookup .btn { padding-inline: 16px; }
+#cveOut { margin-top: 12px; color: var(--soft); font-size: .9375rem; }
+#cveOut h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; color: var(--ink); font-size: 1rem; }
+#lookup h3.key { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 1rem; }
+#lookup ul { display: grid; gap: 8px; margin-top: 12px; color: var(--soft); font-size: .9375rem; line-height: 1.5; }
+#lookup li { display: grid; grid-template-columns: 24px auto; gap: 12px; align-items: center; justify-content: start; }
+#lookup li .sev { min-width: 0; height: 16px; padding: 0; }
+
+.foot { border-top: 1px solid var(--line); }
+.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 48px; padding-block: 32px; color: var(--soft); font-size: .9375rem; }
+.foot p { max-width: 68ch; }
+
+@media (hover: hover) {
+  .bar-link:hover { color: var(--ink); }
+  .btn:not(.main):hover { border-color: var(--ink); }
+  tbody tr:hover { background: var(--panel); }
+}
+@media (max-width: 1040px) {
+  .work { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .top { grid-template-columns: minmax(0, 1fr); padding-block: 32px; }
+  .links { gap: 16px; }
+  .name span { max-width: 7em; }
+  #source { grid-template-columns: minmax(0, 1fr); }
+  #stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
+  .head h2 { flex-basis: 100%; }
+  .head .field { flex: 1 1 0; }
+  /* on a phone each device is a short block: address and port, then what it is, then its CVEs */
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table, tbody { display: block; }
+  tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding-block: 12px; border-bottom: 1px solid var(--line); }
+  td { padding: 0; border: 0; }
+  td:nth-child(2) { text-align: end; }
+  td:nth-child(3), td:last-child { grid-column: 1 / -1; }
+}
+</style>
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
+<meta property="og:image" content="https://siteq8.github.io/cvedb-api-dashboard/about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="about/guide.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="name" href="./"><img src="about/mark.svg" width="40" height="40" alt=""><span>CVEDB API Dashboard</span></a>
+    <nav class="links" aria-label="About the dashboard">
+      <a class="bar-link sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <button type="button" class="bar-link sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
+      <a class="bar-link" href="https://github.com/SiteQ8/cvedb-api-dashboard">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="top">
+    <div>
+      <h1>Exposed devices in Kuwait</h1>
+      <p>What Shodan sees from the internet for <code>country:KW</code>, with the known vulnerabilities it records for each device.</p>
+    </div>
+    <form id="source">
+      <label for="api">Address of your backend</label>
+      <input class="field" id="api" type="url" value="http://localhost:5000" required spellcheck="false">
+      <button class="btn main" id="fetch" type="submit">Fetch devices</button>
+      <p id="state" role="status">This is a sample of 12 made-up devices. Start the backend with your own Shodan key to fetch the real ones.</p>
+    </form>
+  </div>
+  <dl id="stats"></dl>
+  <div class="work">
+    <section aria-labelledby="devices">
+      <div class="head">
+        <h2 id="devices">Devices</h2>
+        <label class="sr" for="q">Filter the devices</label>
+        <input class="field" id="q" type="search" placeholder="Product, port or city" autocomplete="off" spellcheck="false">
+        <button class="btn" id="csv" type="button">Export CSV</button>
+      </div>
+      <div id="tbl"><noscript><p class="none">The dashboard is drawn by a script, so it needs JavaScript.</p></noscript></div>
+    </section>
+    <section id="lookup" aria-labelledby="h-lookup">
+      <h2 id="h-lookup">Look up a CVE</h2>
+      <form id="ask">
+        <label class="sr" for="cve">CVE number</label>
+        <input class="field" id="cve" type="text" placeholder="CVE-2021-36260" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button class="btn" type="submit">Look up</button>
+      </form>
+      <div id="cveOut" role="status">The backend asks for the summary, the score and whether it is known to be exploited.</div>
+      <h3 class="key">Severity by CVSS score</h3>
+      <ul>
+        <li><span class="sev critical"></span> Critical, 9 and above</li>
+        <li><span class="sev high"></span> High, 7 to 8.9</li>
+        <li><span class="sev medium"></span> Medium, 4 to 6.9</li>
+        <li><span class="sev"></span> Low, or no score</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>The dashboard scans nothing. It shows what Shodan has already collected, and is for devices you own or are asked to protect.</p>
+    <p>By <a href="https://3li.info">Ali AlEnezi</a></p>
+  </div>
+</footer>
+<script src="sample.js"></script>
 <script>
-let DEVICES=[];
-function sev(s){s=+s||0;if(s>=9)return'sev-c';if(s>=7)return'sev-h';if(s>=4)return'sev-m';return'sev-l'}
-function esc(s){return (s==null?'':String(s)).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]))}
-function setStatus(cls,msg){const d=document.getElementById('dot'),s=document.getElementById('st');d.className='d'+(cls?' '+cls:'');s.textContent=msg}
-async function load(){
-  const base=document.getElementById('api').value.replace(/\/$/,'');
-  setStatus('','fetching devices...');
-  document.getElementById('tbl').innerHTML='<div class=empty><span class=spinner></span>querying Shodan via backend...</div>';
-  try{
-    const r=await fetch(base+'/api/iot-devices');
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const j=await r.json();
-    DEVICES=j.matches||[];
-    setStatus('ok','✓ '+DEVICES.length+' devices · '+new Date().toLocaleTimeString());
+const $ = (id) => document.getElementById(id);
+let devices = SAMPLE;
+let sample = true;
+
+const esc = (s) => (s == null ? '' : String(s)).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+const base = () => $('api').value.trim().replace(/\/$/, '');
+const plural = (n, one, many) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
+function severity(score) { const s = +score || 0; return s >= 9 ? 'critical' : s >= 7 ? 'high' : s >= 4 ? 'medium' : 'low'; }
+const badge = (score) => `<span class="sev ${severity(score)}">${esc(score || 'n/a')}</span>`;
+const cves = (x) => Object.entries(x.vulns || {}).map(([id, o]) => ({ id, score: (o && o.cvss) || 0 })).sort((a, b) => b.score - a.score);
+
+async function load() {
+  const button = $('fetch');
+  button.disabled = true;
+  $('state').textContent = 'Asking the backend for the devices.';
+  try {
+    const r = await fetch(`${base()}/api/iot-devices`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const j = await r.json();
+    devices = j.matches || [];
+    sample = false;
+    const all = j.total > devices.length ? ` of the ${j.total.toLocaleString('en')} that Shodan counts` : '';
+    $('state').textContent = `${plural(devices.length, 'device', 'devices')}${all}, fetched at ${new Date().toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' })}.`;
     render();
-  }catch(e){
-    setStatus('err','✗ '+e.message);
-    document.getElementById('tbl').innerHTML='<div class=empty style=color:var(--danger)><div class=big>⚠</div>backend unreachable<br><span style=color:var(--muted);font-size:11px>start it with: <code style=color:var(--accent)>cd backend && npm install && node server.js</code></span></div>';
-    document.getElementById('stats').innerHTML=''
+  } catch (e) {
+    $('state').innerHTML = `No answer from the backend (${esc(e.message)}). Start it with <code>cd backend &amp;&amp; npm install &amp;&amp; node server.js</code>`;
   }
+  button.disabled = false;
 }
-function render(){
-  const f=document.getElementById('q').value.toLowerCase();
-  const d=f?DEVICES.filter(x=>JSON.stringify(x).toLowerCase().includes(f)):DEVICES;
-  const ports={},prods={},orgs=new Set(),vulns=new Set(),crit=new Set();
-  d.forEach(x=>{
-    ports[x.port]=(ports[x.port]||0)+1;
-    const p=x.product||'Unknown';prods[p]=(prods[p]||0)+1;
-    if(x.org)orgs.add(x.org);
-    if(x.vulns)Object.entries(x.vulns).forEach(([k,o])=>{vulns.add(k);if(((o&&o.cvss)||0)>=9)crit.add(k)})
-  });
-  const tiles=[
-    {l:'DEVICES',n:d.length,d:f?'of '+DEVICES.length+' total':'live from shodan'},
-    {l:'UNIQUE PORTS',n:Object.keys(ports).length,d:'exposed services'},
-    {l:'ORGANIZATIONS',n:orgs.size,d:'distinct ASNs/orgs'},
-    {l:'CVEs EXPOSED',n:vulns.size,d:crit.size+' critical (cvss ≥9)'}
-  ];
-  document.getElementById('stats').innerHTML=tiles.map(t=>'<div class=tile><div class=l>◆ '+t.l+'</div><div class=n>'+t.n+'</div><div class=d>'+t.d+'</div></div>').join('');
-  document.getElementById('tcount').textContent=d.length+' entries';
-  if(!d.length){document.getElementById('tbl').innerHTML='<div class=empty><div class=big>∅</div>no devices match filter</div>';return}
-  document.getElementById('tbl').innerHTML='<div class=tbl-wrap><table><thead><tr><th>IP Address</th><th>Port</th><th>Product</th><th>Organization</th><th>Location</th><th>CVEs</th></tr></thead><tbody>'+
-    d.slice(0,300).map(x=>{
-      const v=x.vulns?Object.entries(x.vulns).sort((a,b)=>((b[1]&&b[1].cvss)||0)-((a[1]&&a[1].cvss)||0)).slice(0,6).map(([k,o])=>'<span class="tag '+sev((o&&o.cvss)||0)+'" title="CVSS '+((o&&o.cvss)||'?')+'">'+esc(k)+'</span>').join(''):'<span style=color:var(--dim)>—</span>';
-      const loc=(x.location&&(x.location.city||x.location.country_name))||'—';
-      return '<tr><td><span class=ip>'+esc(x.ip_str)+'</span></td><td><span class=port>'+esc(x.port)+'</span></td><td>'+esc(x.product||'unknown')+'</td><td style=color:var(--muted)>'+esc((x.org||'—').slice(0,32))+'</td><td style=color:var(--muted)>'+esc(loc)+'</td><td>'+v+'</td></tr>'
-    }).join('')+'</tbody></table></div>'+(d.length>300?'<div style=padding:10px;text-align:center;color:var(--dim);font-size:11px;font-family:var(--mono)>showing 300 of '+d.length+' · refine filter to narrow results</div>':'');
+
+function render() {
+  const f = $('q').value.trim().toLowerCase();
+  const d = f ? devices.filter((x) => JSON.stringify(x).toLowerCase().includes(f)) : devices;
+  const ports = new Set(d.map((x) => x.port));
+  const orgs = new Set(d.map((x) => x.org).filter(Boolean));
+  const found = new Map(d.flatMap(cves).map((v) => [v.id, v.score]));
+  const critical = [...found.values()].filter((s) => s >= 9).length;
+  $('stats').innerHTML = [
+    [d.length, f ? `devices of ${devices.length}` : d.length === 1 ? 'device' : 'devices'],
+    [ports.size, ports.size === 1 ? 'open port' : 'different ports'],
+    [orgs.size, orgs.size === 1 ? 'organisation' : 'organisations'],
+    [found.size, `${found.size === 1 ? 'CVE' : 'CVEs'}, ${critical} critical`],
+  ].map(([n, what]) => `<div><dt>${what}</dt><dd>${n}</dd></div>`).join('');
+  if (!d.length) { $('tbl').innerHTML = `<p class="none">${devices.length ? 'No device holds these words.' : 'Shodan returned no devices.'}</p>`; return; }
+  $('tbl').innerHTML = `<table><thead><tr><th scope="col">Address</th><th scope="col">Port</th><th scope="col">Product</th><th scope="col">Organisation and city</th><th scope="col">Known CVEs</th></tr></thead><tbody>${d.slice(0, 300).map((x) => {
+    const v = cves(x);
+    const place = (x.location && (x.location.city || x.location.country_name)) || '';
+    const list = v.slice(0, 6).map((c) => `<span class="cve">${badge(c.score)}${esc(c.id)}</span>`).join('') + (v.length > 6 ? `<span class="rest">and ${v.length - 6} more</span>` : '');
+    return `<tr><td class="mono">${esc(x.ip_str)}</td><td class="mono">${esc(x.port)}</td><td>${esc(x.product || 'Unknown')}</td><td class="dim">${esc([(x.org || '').slice(0, 40), place].filter(Boolean).join(', '))}</td><td>${list || '<span class="dim">None recorded</span>'}</td></tr>`;
+  }).join('')}</tbody></table>${d.length > 300 ? `<p class="none">The first 300 of ${d.length} devices. Use the filter to narrow the list.</p>` : ''}`;
 }
-async function lookup(){
-  const id=document.getElementById('cve').value.trim().toUpperCase();
-  const o=document.getElementById('cveOut');
-  if(!/^CVE-\d{4}-\d{4,7}$/.test(id)){o.innerHTML='<span style=color:var(--danger)>✗ invalid CVE format — use CVE-YYYY-NNNNN</span>';return}
-  const base=document.getElementById('api').value.replace(/\/$/,'');
-  o.innerHTML='<span class=spinner></span>querying CVEDB for '+esc(id)+'...';
-  try{
-    const r=await fetch(base+'/api/cve/'+encodeURIComponent(id));
-    const j=await r.json();
-    if(!r.ok)throw new Error(j.error||'HTTP '+r.status);
-    const cvss=j.cvss||'?';
-    o.innerHTML='<div class=cve-result><div class=hdr><b>'+esc(id)+'</b><span class="tag '+sev(cvss)+'">CVSS '+cvss+'</span>'+(j.kev?'<span class="tag sev-c">KEV</span>':'')+'</div><div style=color:var(--text);line-height:1.7>'+esc(j.summary||'(no summary)')+'</div>'+(j.references&&j.references.length?'<div style=margin-top:10px;color:var(--muted);font-size:11px>'+j.references.length+' references</div>':'')+'</div>'
-  }catch(e){o.innerHTML='<span style=color:var(--danger)>✗ '+esc(e.message)+'</span>'}
+
+async function lookup() {
+  const id = $('cve').value.trim().toUpperCase();
+  const out = $('cveOut');
+  if (!/^CVE-\d{4}-\d{4,7}$/.test(id)) { out.textContent = 'A CVE number looks like CVE-2021-36260: the year, then four to seven digits.'; return; }
+  out.textContent = `Asking for ${id}.`;
+  try {
+    const r = await fetch(`${base()}/api/cve/${encodeURIComponent(id)}`);
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+    out.innerHTML = `<h3>${esc(id)} ${badge(j.cvss)}</h3><p>${esc(j.summary || 'No summary.')}</p>${j.kev ? '<p>Known to be exploited (KEV).</p>' : ''}${j.references && j.references.length ? `<p>${plural(j.references.length, 'reference', 'references')}</p>` : ''}`;
+  } catch (e) { out.textContent = `No answer from the backend (${e.message}).`; }
 }
-function exportCSV(){
-  if(!DEVICES.length){alert('fetch devices first');return}
-  const rows=[['ip','port','product','org','city','country','cves']];
-  DEVICES.forEach(x=>rows.push([x.ip_str,x.port,x.product||'',x.org||'',(x.location&&x.location.city)||'',(x.location&&x.location.country_name)||'',x.vulns?Object.keys(x.vulns).join(';'):'']));
-  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
-  const b=new Blob([csv],{type:'text/csv'}),u=URL.createObjectURL(b),a=document.createElement('a');
-  a.href=u;a.download='kw-iot-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(u)
+
+function exportCSV() {
+  if (!devices.length) return;
+  const rows = [['ip', 'port', 'product', 'org', 'city', 'country', 'cves']];
+  devices.forEach((x) => rows.push([x.ip_str, x.port, x.product || '', x.org || '', (x.location && x.location.city) || '', (x.location && x.location.country_name) || '', x.vulns ? Object.keys(x.vulns).join(';') : '']));
+  const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const u = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  const a = document.createElement('a');
+  a.href = u;
+  a.download = `kw-iot-${sample ? 'sample' : new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(u);
 }
-document.getElementById('q').addEventListener('input',()=>{if(DEVICES.length)render()});
-document.getElementById('cve').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
-</script></body></html>
+
+$('source').addEventListener('submit', (e) => { e.preventDefault(); load(); });
+$('ask').addEventListener('submit', (e) => { e.preventDefault(); lookup(); });
+$('q').addEventListener('input', render);
+$('csv').addEventListener('click', exportCSV);
+render();
+</script>
+<!-- guide -->
+<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
+  <div class="sq-in">
+    <img src="about/mark.svg" width="52" height="52" alt="">
+    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">CVEDB API Dashboard عمل مستقل لعلي العنزي ولا يمثل Shodan ولا أي جهة في الكويت، وهو يعرض ما جمعه Shodan ولا يفحص أي جهاز بنفسه، فلا تختبر جهازا تراه فيه إلا إذا كنت تملكه أو لديك إذن مكتوب باختباره.</span><span data-l="en" lang="en" dir="ltr">CVEDB API Dashboard is independent work by Ali AlEnezi and does not represent Shodan or any organisation in Kuwait. It shows what Shodan has collected and scans nothing itself. Test a device you see here only if you own it or have written permission to test it.</span></p>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
+      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
+      <button type="button" class="sq-text" data-sq-lang><span data-l="ar" lang="ar" dir="rtl">English</span><span data-l="en" lang="en" dir="ltr">العربية</span></button>
+    </div>
+  </div>
+</dialog>
+<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
+  <div class="sq-ring" aria-hidden="true"></div>
+  <div class="sq-card">
+    <p class="sq-n"></p>
+    <div aria-live="polite">
+      <div class="sq-step" data-at="#source" hidden><h2><span data-l="ar" lang="ar" dir="rtl">مصدر البيانات</span><span data-l="en" lang="en" dir="ltr">Where the data comes from</span></h2><p><span data-l="ar" lang="ar" dir="rtl">ما تراه الآن عينة من 12 جهازا غير حقيقي، وتجلب الأجهزة الحقيقية حين تشغل الخادم على جهازك بمفتاحك من Shodan.</span><span data-l="en" lang="en" dir="ltr">What you see is a sample of 12 made-up devices. The real ones come when you run the backend on your machine with your own Shodan key.</span></p></div>
+      <div class="sq-step" data-at="#stats" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأعداد</span><span data-l="en" lang="en" dir="ltr">The counts</span></h2><p><span data-l="ar" lang="ar" dir="rtl">عدد الأجهزة والمنافذ والجهات والثغرات في القائمة، وتتغير مع التصفية.</span><span data-l="en" lang="en" dir="ltr">Devices, ports, organisations and CVEs in the list. They follow the filter.</span></p></div>
+      <div class="sq-step" data-at="#q" hidden><h2><span data-l="ar" lang="ar" dir="rtl">التصفية</span><span data-l="en" lang="en" dir="ltr">Filter</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اكتب منتجا أو منفذا أو مدينة، فتبقى الأجهزة التي ورد فيها.</span><span data-l="en" lang="en" dir="ltr">Type a product, a port or a city, and only the devices that hold it stay.</span></p></div>
+      <div class="sq-step" data-at="#tbl" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأجهزة</span><span data-l="en" lang="en" dir="ltr">The devices</span></h2><p><span data-l="ar" lang="ar" dir="rtl">لكل جهاز عنوانه ومنفذه ومنتجه، ثم ثغراته مرتبة من الأخطر.</span><span data-l="en" lang="en" dir="ltr">The address, port and product of each device, then its CVEs with the most severe first.</span></p></div>
+      <div class="sq-step" data-at="#lookup" hidden><h2><span data-l="ar" lang="ar" dir="rtl">البحث عن ثغرة</span><span data-l="en" lang="en" dir="ltr">Look up a CVE</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اكتب رقم الثغرة لتقرأ ملخصها ودرجتها، ويحتاج هذا أيضا إلى الخادم.</span><span data-l="en" lang="en" dir="ltr">Type a CVE number to read its summary and score. This needs the backend too.</span></p></div>
+    </div>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
+      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
+      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<script src="about/guide.js" data-key="cvedb-api-dashboard-notice" defer></script>
+<!-- /guide -->
+</body>
+</html>

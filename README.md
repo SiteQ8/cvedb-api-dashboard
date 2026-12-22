@@ -1,124 +1,112 @@
-# CVEDB API Dashboard: Kuwait IoT Exposure Monitor
+<!-- logo -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
+    <img src="docs/about/logo.svg" height="84" alt="CVEDB API Dashboard">
+  </picture>
+</p>
+<!-- /logo -->
 
-Fetches internet-exposed IoT devices located in Kuwait via the Shodan API and correlates them with CVE vulnerability data from the Shodan CVEDB API. Built by Ali AlEnezi ([@SiteQ8](https://github.com/SiteQ8)).
+# CVEDB API Dashboard
 
-## Overview
+The devices in Kuwait that Shodan sees from the internet, with the known vulnerabilities it records for each. A small backend asks Shodan with your own key, and a page shows the answer, filters it and saves it as CSV.
 
-Kuwait's external IoT attack surface, industrial controllers, routers, cameras, printers, IPMI interfaces, OT devices, is a recurring blind spot for defenders. This dashboard gives a live, filterable view of what Shodan sees in `country:KW`, with CVE overlays so you can triage which exposed devices carry known exploitable vulnerabilities.
+[![The dashboard with its sample: counts, a table of devices with their CVEs, and the CVE lookup](docs/about/shot-en.webp)](https://siteq8.github.io/cvedb-api-dashboard/)
 
-## Features
+The picture and the [live page](https://siteq8.github.io/cvedb-api-dashboard/) show a sample of 12 made-up devices. The real ones come from your own backend.
 
-- **Kuwait IoT device inventory**: pulls `country:KW` from Shodan
-- **CVE correlation**: per-device vulnerability tags, severity color-coded (Critical/High/Medium/Low by CVSS)
-- **Stat tiles**: device count, unique ports, product diversity, total CVE exposure
-- **Live filter**: IP / product / port / org full-text search
-- **CVE lookup tool**: query any CVE ID directly against CVEDB for summary + CVSS
-- **Dark ops-center GUI**: single-file `docs/index.html`, no build step, runs straight from GitHub Pages
-- **Node.js backend**: Express proxy to Shodan API (keeps API key server-side)
+## Run it
 
-## Architecture
-
-```
-┌──────────────┐   HTTPS    ┌────────────┐   HTTPS    ┌────────────┐
-│ docs/index   │ ─────────▶ │  backend/  │ ─────────▶ │   Shodan   │
-│ .html (GUI)  │            │  Express   │            │   CVEDB    │
-└──────────────┘            └────────────┘            └────────────┘
-```
-
-Frontend is a static single-file dashboard. Backend is a thin Express proxy that keeps the `SHODAN_API_KEY` off the client.
-
-## Project Structure
-
-```
-cvedb-api-dashboard/
-├── backend/
-│   ├── server.js          # Express proxy: /api/iot-devices, /api/cve/:id
-│   ├── package.json
-│   └── .env               # SHODAN_API_KEY=...  (create this)
-├── docs/
-│   ├── index.html         # NEW: single-file dashboard GUI
-│   └── img/               # screenshots
-└── README.md
-```
-
-## Quick Start
-
-### 1. Backend
+You need Node.js 18 or later and a [Shodan API key](https://account.shodan.io).
 
 ```bash
-cd backend
+git clone https://github.com/SiteQ8/cvedb-api-dashboard.git
+cd cvedb-api-dashboard/backend
 npm install
-echo "SHODAN_API_KEY=your_key_here" > .env
+cp .env.example .env
+# write your key in .env, then:
 node server.js
-# → Server running on port 5000
 ```
 
-### 2. Dashboard
+Open `docs/index.html` in a browser, leave the backend address as it is and press **Fetch devices**.
 
-Open `docs/index.html` directly in a browser, or serve the folder:
+## What you see
 
-```bash
-cd docs && python3 -m http.server 8080
-# → http://localhost:8080
-```
+- How many devices, ports, organisations and CVEs are in the list, and how many of the CVEs are critical
+- A table of the devices: address, port, product, organisation, city, and the known CVEs with the most severe first
+- A filter that looks for a word in everything Shodan returned about a device
+- A lookup for one CVE by its number
+- The list as a CSV file
 
-In the dashboard, confirm the backend URL (`http://localhost:5000` by default) and click **▶ FETCH**.
+Severity follows the CVSS score: critical from 9, high from 7, medium from 4.
 
-## Screenshots
+## The backend
 
-Drop PNGs into `docs/img/` and they will render below on GitHub.
-
-| | |
+| Request | Answer |
 |---|---|
-| **Dashboard Overview** | ![dashboard](docs/img/dashboard.png) |
-| **Device Inventory Table** | ![devices](docs/img/devices.png) |
-| **CVE Lookup** | ![cve](docs/img/cve.png) |
+| `GET /api/iot-devices` | The first results of a Shodan search for the country, kept for 60 seconds |
+| `GET /api/cve/:cve_id` | One CVE, kept for 10 minutes |
+| `GET /api/health` | Whether the backend is running, and for which country |
 
-## API Endpoints (Backend)
+| Setting in `.env` | Meaning |
+|---|---|
+| `SHODAN_API_KEY` | Your key. The backend does not start without it |
+| `PORT` | 5000 unless you change it |
+| `COUNTRY` | `KW` unless you change it to another two-letter code, such as `QA` |
 
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/iot-devices` | Shodan `country:KW` host search |
-| `GET` | `/api/cve/:cve_id` | CVEDB lookup by CVE identifier |
+The key stays in the backend and never reaches the browser. The backend accepts 30 requests a minute from one address, stops waiting for Shodan after 15 seconds, and refuses a CVE number that is not in the right form.
 
-## Configuration
+## Limits
 
-`.env` in `backend/`:
+- The dashboard scans nothing. It shows what Shodan collected, which can be days or weeks old.
+- The search names only the country, so the list holds every kind of device Shodan returns, and only the first page of results.
+- Shodan infers most CVEs from the version a device announces. Treat each one as a lead to check.
+- The backend answers a request from any website, so run it on your own machine and do not publish it.
 
-```
-SHODAN_API_KEY=<your shodan api key>
-PORT=5000
-```
+Use what you find only for devices you own or are asked to protect. Testing a device without permission is a crime in Kuwait and across the Gulf.
 
-Get a Shodan API key at https://account.shodan.io.
+<!-- about -->
+## The author and the book
 
-## v2 Security Hardening
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-- **All dependencies upgraded**: `axios 1.7.9`, `express 4.21.2`, `dotenv 16.4.7`
-- **Legacy React frontend removed**: `react-scripts 4.0.3` was dragging in 12+ transitive CVEs; replaced by single-file `docs/index.html`
-- **CORS middleware**: explicit `cors` package instead of wildcard headers
-- **Rate limiting**: 30 req/min per IP, in-memory
-- **Response caching**: 60s for device list, 10min for CVE lookups, reduces Shodan quota burn
-- **Input validation**: strict `CVE-YYYY-NNNNN` regex on `/api/cve/:id` to prevent path injection / SSRF
-- **Timeouts**: 15s on all upstream calls
-- **API key guard**: backend refuses to start if `SHODAN_API_KEY` is missing
-- **Dependabot enabled**: weekly npm dependency PRs via `.github/dependabot.yml`
+CVEDB API Dashboard is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-## Security Notes
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Before each edition the same search is run again, and the chapter gets the ports and products that show up that day, with the date. It adds:
 
-- API key stays on the backend: never exposed to the browser
-- Dashboard does **not** persist device data; each FETCH is a fresh query
-- Intended for defensive / authorized reconnaissance of your own or in-scope assets only
-- Respect Shodan's rate limits and terms of service
+- Ports that organisations leave open to the internet without knowing it (chapter 8, Network and Cloud Security, Residency and Sovereignty)
+- Vulnerabilities ranked by severity on devices that are really exposed (chapter 19, Security Operations, Threat Intelligence and Incident Response)
+- Exposed cameras, printers and controllers, as examples of the Internet of things (chapter 22, Emerging Technologies)
 
-## Roadmap
+The [About page](https://siteq8.github.io/cvedb-api-dashboard/about/) shows where each of these lands in the book.
 
-- [ ] Historical trending (daily snapshot diffs)
-- [ ] Sector tagging (banking / telecom / gov / ICS)
-- [ ] Export CSV / STIX 2.1
-- [ ] Extend to full GCC (SA, AE, QA, BH, OM)
-- [ ] Alert rules on new CVE appearances
+<br clear="both">
+
+<div dir="rtl">
+
+## عن الأداة والكتاب
+
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+
+CVEDB API Dashboard صفحة تعرض الأجهزة التي يراها Shodan مكشوفة على الإنترنت في الكويت، ومع كل جهاز ما سجل عليه من ثغرات معروفة.
+
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+
+قبل كل طبعة يعاد البحث نفسه، فيكتب في الفصل ما يظهر يومها من منافذ ومنتجات مع تاريخ البحث.
+
+- منافذ تتركها الجهات مفتوحة على الإنترنت دون أن تعلم (الفصل 7، أمن الشبكات)
+- ترتيب الثغرات بخطورتها على أجهزة مكشوفة فعلا (الفصل 8، أمن الأنظمة ونقاط النهاية)
+- كاميرات وطابعات وأجهزة تحكم مكشوفة، أمثلة على إنترنت الأشياء (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
+
+في [صفحة عن الأداة](https://siteq8.github.io/cvedb-api-dashboard/about/ar/) موضع كل إضافة من فصول الكتاب.
+
+<br clear="both">
+
+</div>
+<!-- /about -->
 
 ## License
 
-MIT, © 2026 Ali AlEnezi
+MIT, see [LICENSE](LICENSE). The fonts of the page are Alexandria and IBM Plex Mono, both under the SIL Open Font License.

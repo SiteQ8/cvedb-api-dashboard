@@ -1,7 +1,7 @@
 {
   "name": "cvedb-api-dashboard-backend",
   "version": "2.0.0",
-  "description": "Backend proxy for CVEDB API Dashboard — Shodan-powered Kuwait IoT exposure monitor",
+  "description": "Backend of the CVEDB API Dashboard: asks Shodan for the devices it sees in Kuwait",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
