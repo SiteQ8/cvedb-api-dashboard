@@ -208,6 +208,8 @@ let sample = true;
 
 const esc = (s) => (s == null ? '' : String(s)).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 const base = () => $('api').value.trim().replace(/\/$/, '');
+// a long name is cut at 40 letters, and shows it
+const short = (s) => (s && s.length > 40 ? `${s.slice(0, 39).trimEnd()}…` : s || '');
 const plural = (n, one, many) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
 function severity(score) { const s = +score || 0; return s >= 9 ? 'critical' : s >= 7 ? 'high' : s >= 4 ? 'medium' : 'low'; }
 const badge = (score) => `<span class="sev ${severity(score)}">${esc(score || 'n/a')}</span>`;
@@ -266,7 +268,7 @@ function render() {
     const v = cves(x);
     const place = (x.location && (x.location.city || x.location.country_name)) || '';
     const list = v.slice(0, 6).map((c) => `<span class="cve">${badge(c.score)}${esc(c.id)}</span>`).join('') + (v.length > 6 ? `<span class="rest">and ${v.length - 6} more</span>` : '');
-    return `<tr><td class="mono">${esc(x.ip_str)}</td><td class="mono" data-h="port">${esc(x.port)}</td><td>${esc(x.product || 'Unknown')}</td><td class="dim">${esc([(x.org || '').slice(0, 40), place].filter(Boolean).join(', '))}</td><td>${list || '<span class="dim">No CVE recorded</span>'}</td></tr>`;
+    return `<tr><td class="mono">${esc(x.ip_str)}</td><td class="mono" data-h="port">${esc(x.port)}</td><td>${esc(x.product || 'Unknown')}</td><td class="dim">${esc([short(x.org), place].filter(Boolean).join(', '))}</td><td>${list || '<span class="dim">No CVE recorded</span>'}</td></tr>`;
   }).join('')}</tbody></table>${d.length > 300 ? `<p class="none">The first 300 of ${d.length} devices. Use the filter to narrow the list.</p>` : ''}`;
 }
 
